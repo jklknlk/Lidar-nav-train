@@ -1,0 +1,33 @@
+# Lidar-nav-train 默认配置（第一阶段：平地 2D 激光雷达模仿学习）
+
+sensor:
+  num_beams: 180            # 降采样后的扇区数（360° / 180 = 2°/扇区）
+  fov_deg: 360.0            # 统一水平视场角（度），base_link 下 [-180°, +180°)
+  min_range: 0.1            # 最小有效测距 (m)
+  max_range: 10.0           # 最大有效测距 (m)，无回波/超限统一映射为此值
+  z_min: 0.10               # 3D 雷达高度切片下界 (m, 相对 base_link)
+  z_max: 0.65               # 3D 雷达高度切片上界 (m, 相对 base_link)
+  downsample_method: sector_min
+
+goal:
+  format: dx_dy             # dx_dy | dist_yaw（若为 dist_yaw 则自动转为 dx, dy）
+  max_dist: 5.0             # 子目标点距离归一化尺度 (m)
+
+cmd:
+  limits: [1.0, 0.5, 1.5]   # [max_vx (m/s), max_vy (m/s), max_wz (rad/s)]
+  loss_weights: [1.0, 1.0, 1.2]  # vx, vy, wz 损失权重
+
+model:
+  lidar_channels: [16, 32, 64, 64]
+  lidar_feat_dim: 64
+  goal_feat_dim: 32
+  hidden_dim: 64
+
+train:
+  seed: 42
+  val_ratio: 0.15
+  batch_size: 64
+  epochs: 30
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0
