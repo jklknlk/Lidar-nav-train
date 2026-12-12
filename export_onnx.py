@@ -28,15 +28,23 @@ def export_and_verify(
     with torch.no_grad():
         torch_out = model_cpu(dummy_scan, dummy_goal).numpy()
 
+    import inspect
+
+    export_kwargs = {
+        "export_params": True,
+        "opset_version": opset_version,
+        "do_constant_folding": True,
+        "input_names": ["scan", "goal"],
+        "output_names": ["cmd_vel"],
+    }
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        export_kwargs["dynamo"] = False
+
     torch.onnx.export(
         model_cpu,
         (dummy_scan, dummy_goal),
         str(out_onnx_path),
-        export_params=True,
-        opset_version=opset_version,
-        do_constant_folding=True,
-        input_names=["scan", "goal"],
-        output_names=["cmd_vel"],
+        **export_kwargs,
     )
 
     onnx_model = onnx.load(str(out_onnx_path))
